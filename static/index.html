@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rayeva AI Platform</title>
+    <style>
+        /* ── Reset & Base ──────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0f1117;
+            --surface: #1a1d27;
+            --surface2: #232736;
+            --border: #2d3248;
+            --text: #e4e6ed;
+            --text-dim: #8b8fa3;
+            --accent: #6c63ff;
+            --accent-l: #857dff;
+            --green: #22c55e;
+            --green-bg: #22c55e18;
+            --orange: #f59e0b;
+            --orange-bg: #f59e0b18;
+            --red: #ef4444;
+            --red-bg: #ef444418;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ── Header ────────────────────────────────────────── */
+        .header {
+            background: linear-gradient(135deg, #1a1d27 0%, #232736 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent), var(--green));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo h1 {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-l), var(--green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo span {
+            font-size: 12px;
+            color: var(--text-dim);
+            margin-top: -2px;
+            display: block;
+        }
+
+        .health-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: var(--green-bg);
+            border: 1px solid #22c55e44;
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--green);
+        }
+
+        .health-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        /* ── Layout ────────────────────────────────────────── */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+
+        /* ── Tab Navigation ────────────────────────────────── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            padding: 4px;
+            border-radius: var(--radius);
+            margin-bottom: 28px;
+            border: 1px solid var(--border);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .tab:hover {
+            color: var(--text);
+            background: var(--surface2);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .tab-icon {
+            font-size: 18px;
+        }
+
+        /* ── Panels ────────────────────────────────────────── */
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .panel.active {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── Cards ─────────────────────────────────────────── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-header h3 {
+            font-size: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* ── Form Elements ─────────────────────────────────── */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-dim);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.15);
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-dim);
+            opacity: 0.5;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-l));
+            border: none;
+            border-radius: var(--radius-sm);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(108, 99, 255, 0.35);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn .spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ── Response Area ─────────────────────────────────── */
+        .response-area {
+            position: relative;
+            min-height: 200px;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            color: var(--text-dim);
+            text-align: center;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* ── Result Display ────────────────────────────────── */
+        .result-meta {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .meta-chip {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            background: var(--surface2);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .meta-chip strong {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* Category badges */
+        .category-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-l));
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+
+        .sub-category-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 13px;
+            color: var(--text);
+            margin-left: 8px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin: 18px 0 10px;
+        }
+
+        /* Tags */
+        .tag-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            background: var(--green-bg);
+            border: 1px solid #22c55e33;
+            border-radius: 14px;
+            font-size: 12px;
+            color: var(--green);
+        }
+
+        .sus-tag {
+            background: var(--orange-bg);
+            border-color: #f59e0b33;
+            color: var(--orange);
+        }
+
+        /* ── Proposal Result ───────────────────────────────── */
+        .product-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 13px;
+        }
+
+        .product-table th {
+            text-align: left;
+            padding: 8px 10px;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-dim);
+        }
+
+        .product-table td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: top;
+        }
+
+        .product-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .product-table .note {
+            font-size: 11px;
+            color: var(--green);
+            margin-top: 3px;
+        }
+
+        /* Cost summary */
+        .cost-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 6px 20px;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .cost-grid .label {
+            color: var(--text-dim);
+        }
+
+        .cost-grid .value {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        .cost-grid .total .label,
+        .cost-grid .total .value {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--green);
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        /* Budget allocation bar */
+        .alloc-bars {
+            margin-top: 8px;
+        }
+
+        .alloc-item {
+            margin-bottom: 10px;
+        }
+
+        .alloc-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 3px;
+        }
+
+        .alloc-bar {
+            height: 6px;
+            background: var(--surface2);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .alloc-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--green));
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        /* Impact summary */
+        .impact-box {
+            padding: 14px;
+            background: var(--green-bg);
+            border: 1px solid #22c55e33;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--text);
+            margin-top: 8px;
+        }
+
+        /* Error */
+        .error-box {
+            padding: 14px;
+            background: var(--red-bg);
+            border: 1px solid #ef444444;
+            border-radius: var(--radius-sm);
+            color: var(--red);
+            font-size: 14px;
+        }
+
+        /* JSON toggle */
+        .json-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .json-toggle:hover {
+            border-color: var(--accent);
+            color: var(--text);
+        }
+
+        .json-block {
+            display: none;
+            margin-top: 12px;
+            padding: 14px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            color: var(--text-dim);
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .json-block.open {
+            display: block;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-dim);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── HEADER ──────────────────────────────────────────── -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🌿</div>
+            <div>
+                <h1>Rayeva AI</h1>
+                <span>Sustainable Commerce Platform</span>
+            </div>
+        </div>
+        <div class="health-badge" id="healthBadge">
+            <div class="health-dot"></div>
+            <span>Checking…</span>
+        </div>
+    </header>
+
+    <!-- ── MAIN ────────────────────────────────────────────── -->
+    <div class="container">
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" data-tab="category">
+                <span class="tab-icon">🏷️</span> Category & Tag Generator
+            </button>
+            <button class="tab" data-tab="proposal">
+                <span class="tab-icon">📋</span> B2B Proposal Generator
+            </button>
+        </div>
+
+        <!-- ── MODULE 1 ─────────────────────────────────────── -->
+        <div class="panel active" id="panel-category">
+            <!-- Input -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>🏷️ Product Input</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Product Name</label>
+                        <input type="text" id="cat-name" placeholder="e.g. Bamboo Toothbrush" />
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="cat-desc"
+                            placeholder="Describe the product — material, use case, eco-friendly aspects…"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Material (optional)</label>
+                        <input type="text" id="cat-material" placeholder="e.g. Moso bamboo, nylon-4 bristles" />
+                    </div>
+                    <button class="btn" id="btn-classify" onclick="classifyProduct()">
+                        ✨ Classify Product
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📊 AI Result</h3>
+                    <button class="json-toggle" onclick="toggleJson('cat-json')">{ } Raw JSON</button>
+                </div>
+                <div class="card-body response-area" id="cat-result">
+                    <div class="empty-state">
+                        <div class="icon">🏷️</div>
+                        <p>Enter a product and click <strong>Classify</strong><br />to see AI-generated categories &amp;
+                            tags</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── MODULE 2 ─────────────────────────────────────── -->
+        <div class="panel" id="panel-proposal">
+            <!-- Input -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📋 Client Brief</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label>Client Name</label>
+                        <input type="text" id="prop-client" placeholder="e.g. GreenGrocer Co." />
+                    </div>
+                    <div class="form-group">
+                        <label>Industry</label>
+                        <input type="text" id="prop-industry" placeholder="e.g. Hospitality, Retail, Education" />
+                    </div>
+                    <div class="form-group">
+                        <label>Budget Limit ($)</label>
+                        <input type="number" id="prop-budget" placeholder="e.g. 5000" min="1" />
+                    </div>
+                    <div class="form-group">
+                        <label>Special Requirements (optional)</label>
+                        <textarea id="prop-reqs"
+                            placeholder="e.g. Must include compostable cutlery and eco packaging…"></textarea>
+                    </div>
+                    <button class="btn" id="btn-proposal" onclick="generateProposal()">
+                        ✨ Generate Proposal
+                    </button>
+                </div>
+            </div>
+
+            <!-- Output -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>📊 Proposal Result</h3>
+                    <button class="json-toggle" onclick="toggleJson('prop-json')">{ } Raw JSON</button>
+                </div>
+                <div class="card-body response-area" id="prop-result">
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>Enter a client brief and click <strong>Generate</strong><br />to get an AI-powered
+                            sustainable proposal</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── BASE URL ──────────────────────────────────────────────
+        const API = "";  // same-origin
+
+        // ── Health Check ──────────────────────────────────────────
+        async function checkHealth() {
+            const badge = document.getElementById("healthBadge");
+            try {
+                const res = await fetch(API + "/health");
+                const data = await res.json();
+                badge.querySelector("span").textContent = `${data.status} · v${data.version}`;
+                badge.querySelector(".health-dot").style.background = "#22c55e";
+            } catch {
+                badge.querySelector("span").textContent = "Offline";
+                badge.querySelector(".health-dot").style.background = "#ef4444";
+                badge.style.borderColor = "#ef444444";
+                badge.style.background = "#ef444418";
+                badge.style.color = "#ef4444";
+            }
+        }
+        checkHealth();
+
+        // ── Tab Switching ─────────────────────────────────────────
+        document.querySelectorAll(".tab").forEach(tab => {
+            tab.addEventListener("click", () => {
+                document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+                document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+                tab.classList.add("active");
+                document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+            });
+        });
+
+        // ── Helpers ───────────────────────────────────────────────
+        function setLoading(btnId, loading) {
+            const btn = document.getElementById(btnId);
+            if (loading) {
+                btn.disabled = true;
+                btn.dataset.origText = btn.innerHTML;
+                btn.innerHTML = '<div class="spinner"></div> Processing…';
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = btn.dataset.origText;
+            }
+        }
+
+        function toggleJson(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle("open");
+        }
+
+        function showError(containerId, message) {
+            document.getElementById(containerId).innerHTML =
+                `<div class="error-box">⚠️ <strong>Error:</strong> ${message}</div>`;
+        }
+
+        // ── MODULE 1: Classify Product ────────────────────────────
+        async function classifyProduct() {
+            const name = document.getElementById("cat-name").value.trim();
+            const desc = document.getElementById("cat-desc").value.trim();
+            const mat = document.getElementById("cat-material").value.trim();
+
+            if (!name || !desc) { showError("cat-result", "Please fill in the product name and description."); return; }
+            if (desc.length < 10) { showError("cat-result", "Description must be at least 10 characters."); return; }
+
+            setLoading("btn-classify", true);
+
+            try {
+                const res = await fetch(API + "/api/v1/category/classify", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, description: desc, material: mat || null }),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || `HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                renderCategoryResult(data);
+            } catch (err) {
+                showError("cat-result", err.message);
+            } finally {
+                setLoading("btn-classify", false);
+            }
+        }
+
+        function renderCategoryResult(data) {
+            const r = data.ai_result;
+            const tags = r.seo_tags.map(t => `<span class="tag">${t}</span>`).join("");
+            const sus = r.sustainability_filters.map(t => `<span class="tag sus-tag">♻️ ${t}</span>`).join("");
+
+            document.getElementById("cat-result").innerHTML = `
+        <div>
+            <div class="result-meta">
+                <div class="meta-chip">🆔 <strong>${data.product_id.slice(0, 8)}…</strong></div>
+                <div class="meta-chip">🤖 <strong>${data.model_used}</strong></div>
+                <div class="meta-chip">⚡ <strong>${data.latency_ms}ms</strong></div>
+            </div>
+
+            <div class="section-title">Category</div>
+            <span class="category-badge">${r.primary_category}</span>
+            <span class="sub-category-badge">${r.sub_category}</span>
+
+            <div class="section-title">SEO Tags</div>
+            <div class="tag-list">${tags}</div>
+
+            <div class="section-title">Sustainability Filters</div>
+            <div class="tag-list">${sus || '<span style="color:var(--text-dim);font-size:13px">None detected</span>'}</div>
+
+            <div id="cat-json" class="json-block">${JSON.stringify(data, null, 2)}</div>
+        </div>
+    `;
+        }
+
+        // ── MODULE 2: Generate Proposal ───────────────────────────
+        async function generateProposal() {
+            const client = document.getElementById("prop-client").value.trim();
+            const industry = document.getElementById("prop-industry").value.trim();
+            const budget = parseFloat(document.getElementById("prop-budget").value);
+            const reqs = document.getElementById("prop-reqs").value.trim();
+
+            if (!client || !industry) { showError("prop-result", "Please fill in client name and industry."); return; }
+            if (!budget || budget <= 0) { showError("prop-result", "Budget must be a positive number."); return; }
+
+            setLoading("btn-proposal", true);
+
+            try {
+                const res = await fetch(API + "/api/v1/proposal/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        client_name: client,
+                        client_industry: industry,
+                        budget_limit: budget,
+                        requirements: reqs || null,
+                    }),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || `HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                renderProposalResult(data);
+            } catch (err) {
+                showError("prop-result", err.message);
+            } finally {
+                setLoading("btn-proposal", false);
+            }
+        }
+
+        function renderProposalResult(data) {
+            const r = data.ai_result;
+            const cb = r.cost_breakdown;
+
+            // Product mix table
+            const rows = r.product_mix.map(p => `
+        <tr>
+            <td>
+                <strong>${p.product_name}</strong>
+                <div class="note">${p.sustainability_note}</div>
+            </td>
+            <td>${p.category}</td>
+            <td style="text-align:center">${p.quantity}</td>
+            <td style="text-align:right">$${p.unit_price.toFixed(2)}</td>
+            <td style="text-align:right"><strong>$${p.total_price.toFixed(2)}</strong></td>
+        </tr>
+    `).join("");
+
+            // Budget allocation bars
+            const allocBars = Object.entries(r.budget_allocation).map(([k, v]) => `
+        <div class="alloc-item">
+            <div class="alloc-label"><span>${k}</span><span>${v}%</span></div>
+            <div class="alloc-bar"><div class="alloc-fill" style="width:${v}%"></div></div>
+        </div>
+    `).join("");
+
+            document.getElementById("prop-result").innerHTML = `
+        <div>
+            <div class="result-meta">
+                <div class="meta-chip">🆔 <strong>${data.proposal_id.slice(0, 8)}…</strong></div>
+                <div class="meta-chip">🤖 <strong>${data.model_used}</strong></div>
+                <div class="meta-chip">⚡ <strong>${data.latency_ms}ms</strong></div>
+                <div class="meta-chip">💰 Budget: <strong>$${data.budget_limit.toFixed(0)}</strong></div>
+            </div>
+
+            <div class="section-title">Recommended Product Mix</div>
+            <table class="product-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th style="text-align:center">Qty</th>
+                        <th style="text-align:right">Unit</th>
+                        <th style="text-align:right">Total</th>
+                    </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+            </table>
+
+            <div class="section-title">Cost Breakdown</div>
+            <div class="cost-grid">
+                <span class="label">Subtotal</span>
+                <span class="value">$${cb.subtotal.toFixed(2)}</span>
+                <span class="label">Tax (${cb.estimated_tax_pct}%)</span>
+                <span class="value">$${cb.estimated_tax.toFixed(2)}</span>
+                <div class="total"><span class="label">Grand Total</span></div>
+                <div class="total"><span class="value">$${cb.grand_total.toFixed(2)}</span></div>
+            </div>
+
+            <div class="section-title">Budget Allocation</div>
+            <div class="alloc-bars">${allocBars}</div>
+
+            <div class="section-title">Impact Summary</div>
+            <div class="impact-box">${r.impact_summary}</div>
+
+            <div id="prop-json" class="json-block">${JSON.stringify(data, null, 2)}</div>
+        </div>
+    `;
+        }
+    </script>
+</body>
+
+</html>
