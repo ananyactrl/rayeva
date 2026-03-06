@@ -37,13 +37,11 @@ MOCK_CATEGORY_RESPONSE = {
             "vegan",
             "compostable",
         ],
+        "confidence_score": 0.97,
+        "sustainability_score": 88,
+        "reasoning": "Bamboo is a rapidly renewable resource and the product is fully compostable, placing it firmly in Personal Care with a high sustainability score.",
     },
-    "raw": json.dumps({
-        "primary_category": "Personal Care",
-        "sub_category": "Oral Care",
-        "seo_tags": ["bamboo-toothbrush", "eco-toothbrush"],
-        "sustainability_filters": ["plastic-free", "biodegradable"],
-    }),
+    "raw": '{"primary_category":"Personal Care","sub_category":"Oral Care"}',
     "prompt": "Product Name: Bamboo Toothbrush\nDescription: A bamboo toothbrush.",
     "model": "gpt-4o-mini",
     "tokens": 150,
@@ -84,6 +82,11 @@ class TestCategoryEndpoint:
         assert isinstance(body["ai_result"]["sustainability_filters"], list)
         assert body["model_used"] == "gpt-4o-mini"
         assert body["latency_ms"] > 0
+
+        # Enriched AI output checks
+        assert 0.0 <= body["ai_result"]["confidence_score"] <= 1.0
+        assert 0 <= body["ai_result"]["sustainability_score"] <= 100
+        assert isinstance(body["ai_result"]["reasoning"], str)
 
     def test_classify_missing_name(self):
         """Missing required field → 422."""

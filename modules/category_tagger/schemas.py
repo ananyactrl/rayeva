@@ -44,6 +44,24 @@ class CategoryResult(BaseModel):
     seo_tags: list[str]
     sustainability_filters: list[str]
 
+    # Enriched AI outputs — safe defaults for backward compatibility
+    confidence_score: float = Field(
+        default=0.85,
+        ge=0.0,
+        le=1.0,
+        description="AI self-rated confidence in the primary_category (0–1)",
+    )
+    sustainability_score: int = Field(
+        default=50,
+        ge=0,
+        le=100,
+        description="Overall sustainability rating 0–100 (materials, lifecycle, supply chain)",
+    )
+    reasoning: str = Field(
+        default="",
+        description="One-sentence explanation of category and score choices",
+    )
+
 
 class CategoryResponse(BaseModel):
     """Top-level API response wrapping the AI result + metadata."""
@@ -53,3 +71,35 @@ class CategoryResponse(BaseModel):
     ai_result: CategoryResult
     model_used: str
     latency_ms: int
+
+
+# ── Batch classify ────────────────────────────────────────────
+class BatchClassifyRequest(BaseModel):
+    """Payload for batch product classification."""
+
+    products: list[ProductInput] = Field(
+        ...,
+        min_length=1,
+        max_length=20,
+        description="1–20 products to classify in one request",
+    )
+
+
+class BatchClassifyResponse(BaseModel):
+    """Results for all products in a batch request."""
+
+    total: int
+    results: list[CategoryResponse]
+
+
+# ── History list ────────────────────────────────────────────
+class ProductSummary(BaseModel):
+    """Lightweight summary row for the product history list."""
+
+    product_id: str
+    product_name: str
+    primary_category: str
+    sub_category: str
+    sustainability_score: int
+    sustainability_filters: list[str]
+    created_at: str

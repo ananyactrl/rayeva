@@ -54,8 +54,11 @@ class Product(Base):
     # AI-generated fields
     primary_category = Column(String(128), nullable=True)
     sub_category = Column(String(128), nullable=True)
-    seo_tags = Column(Text, nullable=True)          # JSON array stored as text
-    sustainability_filters = Column(Text, nullable=True)  # JSON array stored as text
+    seo_tags = Column(Text, nullable=True)                  # JSON array stored as text
+    sustainability_filters = Column(Text, nullable=True)    # JSON array stored as text
+    sustainability_score = Column(Integer, nullable=True, default=50)
+    confidence_score = Column(Float, nullable=True)
+    reasoning = Column(Text, nullable=True)
 
     created_at = Column(DateTime, default=_now)
     updated_at = Column(DateTime, default=_now, onupdate=_now)

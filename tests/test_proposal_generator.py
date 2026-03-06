@@ -27,6 +27,7 @@ MOCK_PROPOSAL_DATA = {
             "quantity": 20,
             "total_price": 250.00,
             "sustainability_note": "Made from cornstarch, fully compostable within 90 days.",
+            "conventional_alternative_price": 9.00,
         },
         {
             "product_name": "Biodegradable Garbage Bags (50 pcs)",
@@ -35,6 +36,7 @@ MOCK_PROPOSAL_DATA = {
             "quantity": 30,
             "total_price": 240.00,
             "sustainability_note": "Plant-based, breaks down in 6 months.",
+            "conventional_alternative_price": 5.50,
         },
         {
             "product_name": "Recycled Paper Napkins (200 pcs)",
@@ -43,6 +45,7 @@ MOCK_PROPOSAL_DATA = {
             "quantity": 40,
             "total_price": 200.00,
             "sustainability_note": "100% post-consumer recycled paper, unbleached.",
+            "conventional_alternative_price": 3.80,
         },
     ],
     "budget_allocation": {
@@ -62,6 +65,15 @@ MOCK_PROPOSAL_DATA = {
         "Partnering with Rayeva positions GreenGrocer Co. as an environmentally "
         "responsible leader in the hospitality industry."
     ),
+    "roi_estimate": {
+        "conventional_total_cost": 582.00,
+        "sustainable_total_cost": 759.00,
+        "savings": -177.00,
+        "payback_months": 3,
+    },
+    "carbon_savings_kg": 42.5,
+    "market_positioning": "Ideal for hospitality chains pursuing sustainability certifications such as Green Key or LEED.",
+    "ai_reasoning": "The product mix targets the highest-volume consumable categories for a hospitality client. Compostable cutlery and biodegradable bags address the most visible waste streams, while recycled napkins complete a zero-waste table setting.",
 }
 
 MOCK_PROPOSAL_RESPONSE = {
@@ -108,6 +120,13 @@ class TestProposalEndpoint:
         assert "cost_breakdown" in body["ai_result"]
         assert body["ai_result"]["cost_breakdown"]["grand_total"] <= 5000.0
         assert len(body["ai_result"]["impact_summary"]) > 0
+
+        # Enriched AI output checks
+        assert "roi_estimate" in body["ai_result"]
+        assert body["ai_result"]["carbon_savings_kg"] >= 0.0
+        assert isinstance(body["ai_result"]["market_positioning"], str)
+        assert isinstance(body["ai_result"]["ai_reasoning"], str)
+        assert 0.0 <= body["ai_result"]["budget_utilization_pct"] <= 100.0
 
     def test_generate_missing_client_name(self):
         """Missing required field → 422."""

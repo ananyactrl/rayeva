@@ -24,6 +24,7 @@ from modules.proposal_generator.schemas import (
     ProductMixItem,
     ProposalInput,
     ProposalResult,
+    ROIEstimate,
 )
 
 
@@ -92,6 +93,7 @@ class ProposalGeneratorService:
             qty = int(item.get("quantity", 1))
             unit = float(item.get("unit_price", 0))
             total = round(qty * unit, 2)
+            conv_alt = item.get("conventional_alternative_price")
             product_mix.append(
                 ProductMixItem(
                     product_name=item.get("product_name", "Unknown"),
@@ -100,6 +102,7 @@ class ProposalGeneratorService:
                     quantity=qty,
                     total_price=total,
                     sustainability_note=item.get("sustainability_note", ""),
+                    conventional_alternative_price=float(conv_alt) if conv_alt is not None else None,
                 )
             )
 
@@ -131,11 +134,68 @@ class ProposalGeneratorService:
             k: round(v / total_pct * 100, 1) for k, v in raw_alloc.items()
         }
 
+        # ROI estimate — prefer AI-provided, fall back to item-level calc
+        roi_estimate = self._compute_roi(data.get("roi_estimate"), product_mix, grand_total)
+
+        # Remaining enriched fields
+        carbon_savings_kg = max(0.0, float(data.get("carbon_savings_kg", 0.0)))
+        market_positioning = data.get("market_positioning", "")
+        ai_reasoning = data.get("ai_reasoning", "")
+        budget_utilization_pct = round(grand_total / budget_limit * 100, 1) if budget_limit else 0.0
+
         return ProposalResult(
             product_mix=product_mix,
             budget_allocation=budget_allocation,
             cost_breakdown=cost_breakdown,
             impact_summary=data.get("impact_summary", ""),
+            roi_estimate=roi_estimate,
+            carbon_savings_kg=carbon_savings_kg,
+            market_positioning=market_positioning,
+            ai_reasoning=ai_reasoning,
+            budget_utilization_pct=budget_utilization_pct,
+        )
+
+    @staticmethod
+    def _compute_roi(
+        raw_roi: dict | None,
+        product_mix: list[ProductMixItem],
+        grand_total: float,
+    ) -> ROIEstimate:
+        """
+        Build ROI estimate.
+        Uses AI-provided data when available; falls back to per-item
+        `conventional_alternative_price` fields, or assumes a 15% premium
+        for sustainable products when neither source is present.
+        """
+        if raw_roi:
+            try:
+                conv = float(raw_roi.get("conventional_total_cost", 0))
+                sust = float(raw_roi.get("sustainable_total_cost", grand_total))
+                savings = round(conv - sust, 2)
+                payback = max(0, int(raw_roi.get("payback_months", 0)))
+                return ROIEstimate(
+                    conventional_total_cost=round(conv, 2),
+                    sustainable_total_cost=round(sust, 2),
+                    savings=savings,
+                    payback_months=payback,
+                )
+            except (ValueError, TypeError):
+                pass  # fall through to item-level calculation
+
+        # Item-level fallback: use conventional_alternative_price if provided,
+        # otherwise estimate conventional cost as 15% cheaper than sustainable.
+        conv_total = round(sum(
+            (item.conventional_alternative_price or item.unit_price * 0.85) * item.quantity
+            for item in product_mix
+        ), 2)
+        savings = round(conv_total - grand_total, 2)
+        # If sustainable costs more, estimate months to pay back via waste/reuse savings
+        payback = max(0, round((-savings / (grand_total / 12))) if savings < 0 else 0)
+        return ROIEstimate(
+            conventional_total_cost=conv_total,
+            sustainable_total_cost=round(grand_total, 2),
+            savings=savings,
+            payback_months=int(payback),
         )
 
     @staticmethod

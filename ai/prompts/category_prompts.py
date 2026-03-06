@@ -25,6 +25,19 @@ sustainable/eco-friendly product and return **strictly valid JSON** with:
    {SUSTAINABILITY_FILTERS}
    Include every filter that genuinely applies.
 
+5. `confidence_score` — a float 0.0–1.0 rating your certainty in the
+   primary_category assignment (1.0 = absolutely certain).
+
+6. `sustainability_score` — an integer 0–100 rating the product's overall
+   environmental impact.  Score components:
+   • Material sourcing (renewable, recycled, organic)     → up to 30 pts
+   • End-of-life (compostable, biodegradable, recyclable) → up to 30 pts
+   • Supply-chain (fair-trade, locally-sourced, carbon-neutral) → up to 20 pts
+   • Harmful-substance avoidance (non-toxic, vegan)       → up to 20 pts
+
+7. `reasoning` — one concise sentence explaining the category choice and
+   how the sustainability_score was derived.
+
 Rules
 ─────
 • Never invent categories outside the provided list.
